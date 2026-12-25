@@ -5,6 +5,7 @@ import { load } from 'js-yaml';
 import sharp from 'sharp';
 import Clock from '../components/Clock.svelte';
 import UrlLauncher from '../components/UrlLauncher.svelte';
+import Snow from '../components/Snow.astro';
 import { Font } from 'astro:assets';
 import ClientRouter from 'astro/components/ClientRouter.astro';
 
@@ -185,12 +186,29 @@ const categories = await Promise.all(
 					<picture>
 						<img src="/logos/tesdash.webp" alt="Tesdash" class="logo-img" fetchpriority="high" width="600" height="335" />
 					</picture>
+					<!-- December 1st to January 6th, checked at runtime because the site is
+					     static. Inline so the logo is swapped before the first paint. -->
+					<script is:inline data-astro-rerun>
+						(() => {
+							const now = new Date();
+							const christmas = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6);
+							if (!christmas) return;
+							document.body.classList.add('is-christmas');
+							document.querySelector('.logo-img').src = '/logos/tesdash-snow.webp';
+						})();
+					</script>
 				</h1>
 				<div class="header-right">
-					<button class="header-btn lang-btn" id="lang-btn" title="Language & Region">
-						<span id="lang-current">🇬🇧 EN</span>
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-					</button>
+					<div class="header-right-row">
+						<button class="header-btn snow-btn" id="snow-btn" type="button" aria-pressed="false" hidden>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 3.5l3 3 3-3M9 20.5l3-3 3 3"/><path class="snow-btn-slash" d="M3 3l18 18" stroke="#E50914" stroke-width="2.5"/></svg>
+							<span class="snow-btn-label" data-i18n="btn.snow">Snow</span>
+						</button>
+						<button class="header-btn lang-btn" id="lang-btn" title="Language & Region">
+							<span id="lang-current">🇬🇧 EN</span>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+						</button>
+					</div>
 					<Clock client:load />
 				</div>
 			</header>
@@ -729,6 +747,8 @@ const categories = await Promise.all(
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
 			</button>
 		</div>
+
+		<Snow />
 		</main>
 
 		<script>
@@ -763,6 +783,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Self-Host',
 						'btn.support': 'Support this project',
 						'btn.charger': 'Charge Calc',
+						'btn.snow': 'Snow',
 						'about.title': 'About Tesdash',
 						'about.p1': "Tesdash is a self-hosted, static dashboard designed to launch streaming services, music platforms, sports channels, personal media, gaming, and homelab tools — all from your Tesla's in-vehicle browser.",
 						'about.p2': "It runs entirely in your browser with no server required after deployment. Categories can be reordered to match your preferences, and a built-in URL launcher lets you open any website in fullscreen.",
@@ -825,6 +846,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Selvhostet',
 						'btn.support': 'Støtt dette prosjektet',
 						'btn.charger': 'Ladekalk',
+						'btn.snow': 'Snø',
 						'about.title': 'Om Tesdash',
 						'about.p1': 'Tesdash er et selvhostet, statisk dashbord designet for å starte strømmetjenester, musikkplattformer, sportskanaler, personlige medier, spill og homelab-verktøy — alt fra Teslaens innebygde nettleser.',
 						'about.p2': 'Det kjører helt i nettleseren din uten behov for server etter distribusjon. Kategorier kan omorganiseres etter dine preferanser, og en innebygd URL-starter lar deg åpne ethvert nettsted i fullskjerm.',
@@ -887,6 +909,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Selbst hosten',
 						'btn.support': 'Projekt unterstützen',
 						'btn.charger': 'Laderechner',
+						'btn.snow': 'Schnee',
 						'about.title': 'Über Tesdash',
 						'about.p1': 'Tesdash ist ein selbst gehostetes, statisches Dashboard, das zum Starten von Streaming-Diensten, Musikplattformen, Sportkanälen, persönlichen Medien, Gaming und Homelab-Tools entwickelt wurde — alles aus dem fahrzeugeigenen Browser des Tesla.',
 						'about.p2': 'Es läuft vollständig in Ihrem Browser ohne Server nach der Bereitstellung. Kategorien können nach Ihren Wünschen neu geordnet werden, und ein integrierter URL-Launcher ermöglicht es Ihnen, jede Website im Vollbildmodus zu öffnen.',
@@ -949,6 +972,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Självhosta',
 						'btn.support': 'Stöd projektet',
 						'btn.charger': 'Laddkalkyl',
+						'btn.snow': 'Snö',
 						'about.title': 'Om Tesdash',
 						'about.p1': 'Tesdash är en självhostad, statisk instrumentpanel utformad för att starta streamingtjänster, musikplattformar, sportskanaler, personliga medier, gaming och homelab-verktyg — allt från din Teslas inbyggda webbläsare.',
 						'about.p2': 'Det körs helt i din webbläsare utan server efter driftsättning. Kategorier kan ordnas om efter dina önskemål, och en inbyggd URL-startare låter dig öppna vilken webbplats som helst i helskärm.',
@@ -1011,6 +1035,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Zelf hosten',
 						'btn.support': 'Steun het project',
 						'btn.charger': 'Laadcalc',
+						'btn.snow': 'Sneeuw',
 						'about.title': 'Over Tesdash',
 						'about.p1': "Tesdash is een zelfgehost, statisch dashboard ontworpen om streamingdiensten, muziekplatformen, sportkanalen, persoonlijke media, gaming en homelab-tools te starten — allemaal vanuit de ingebouwde browser van je Tesla.",
 						'about.p2': 'Het draait volledig in je browser zonder server na de implementatie. Categorieën kunnen worden herschikt naar jouw voorkeuren, en een ingebouwde URL-launcher laat je elke website in volledig scherm openen.',
@@ -1073,6 +1098,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Auto-hébergement',
 						'btn.support': 'Soutenir le projet',
 						'btn.charger': 'Calc. charge',
+						'btn.snow': 'Neige',
 						'about.title': 'À propos de Tesdash',
 						'about.p1': "Tesdash est un tableau de bord statique auto-hébergé conçu pour lancer des services de streaming, des plateformes musicales, des chaînes sportives, des médias personnels, des jeux et des outils homelab — le tout depuis le navigateur intégré de votre Tesla.",
 						'about.p2': "Il fonctionne entièrement dans votre navigateur sans serveur requis après le déploiement. Les catégories peuvent être réorganisées selon vos préférences, et un lanceur d'URL intégré vous permet d'ouvrir n'importe quel site en plein écran.",
@@ -1135,6 +1161,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Selvhostet',
 						'btn.support': 'Støt projektet',
 						'btn.charger': 'Ladekalk',
+						'btn.snow': 'Sne',
 						'about.title': 'Om Tesdash',
 						'about.p1': 'Tesdash er et selvhostet, statisk dashboard designet til at starte streamingtjenester, musikplatforme, sportskanaler, personlige medier, gaming og homelab-værktøjer — alt fra din Teslas indbyggede browser.',
 						'about.p2': 'Det kører helt i din browser uden server påkrævet efter implementering. Kategorier kan omarrangeres efter dine præferencer, og en indbygget URL-starter lader dig åbne ethvert websted i fuldskærm.',
@@ -1197,6 +1224,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Oma isännointi',
 						'btn.support': 'Tue tätä projektia',
 						'btn.charger': 'Latauslask.',
+						'btn.snow': 'Lumi',
 						'about.title': 'Tietoja Tesdashistä',
 						'about.p1': 'Tesdash on itse isännöity, staattinen kojelauta, joka on suunniteltu käynnistämään suoratoistopalveluja, musiikkialustoja, urheilukanavia, henkilökohtaisia medioita, pelejä ja homelab-työkaluja — kaikki Teslasi ajoneuvon selaimesta.',
 						'about.p2': 'Se toimii kokonaan selaimessasi ilman palvelinta käyttöönoton jälkeen. Kategorioita voidaan järjestää uudelleen mieltymystesi mukaan, ja sisäänrakennettu URL-käynnistäjä mahdollistaa minkä tahansa verkkosivuston avaamisen koko näytölle.',
@@ -1259,6 +1287,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Self-Hosting',
 						'btn.support': 'Supporta il progetto',
 						'btn.charger': 'Calc. ricarica',
+						'btn.snow': 'Neve',
 						'about.title': 'Informazioni su Tesdash',
 						'about.p1': "Tesdash è una dashboard statica self-hosted progettata per avviare servizi di streaming, piattaforme musicali, canali sportivi, media personali, gaming e strumenti homelab — tutto dal browser integrato della tua Tesla.",
 						'about.p2': 'Funziona interamente nel tuo browser senza server richiesto dopo il deployment. Le categorie possono essere riordinate secondo le tue preferenze, e un launcher URL integrato ti permette di aprire qualsiasi sito in modalità a schermo intero.',
@@ -1321,6 +1350,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Auto-alojamiento',
 						'btn.support': 'Apoya el proyecto',
 						'btn.charger': 'Calc. carga',
+						'btn.snow': 'Nieve',
 						'about.title': 'Acerca de Tesdash',
 						'about.p1': 'Tesdash es un panel de control estático auto-alojado diseñado para lanzar servicios de streaming, plataformas musicales, canales deportivos, medios personales, gaming y herramientas homelab — todo desde el navegador integrado de tu Tesla.',
 						'about.p2': 'Funciona completamente en tu navegador sin necesidad de servidor después del despliegue. Las categorías pueden reordenarse según tus preferencias, y un lanzador de URL integrado te permite abrir cualquier sitio web en pantalla completa.',
@@ -1383,6 +1413,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Auto-hospedagem',
 						'btn.support': 'Apoie o projeto',
 						'btn.charger': 'Calc. carga',
+						'btn.snow': 'Neve',
 						'about.title': 'Sobre o Tesdash',
 						'about.p1': 'Tesdash é um painel estático auto-hospedado projetado para lançar serviços de streaming, plataformas musicais, canais esportivos, mídia pessoal, jogos e ferramentas homelab — tudo a partir do navegador integrado do seu Tesla.',
 						'about.p2': 'Funciona completamente no seu navegador sem servidor necessário após a implantação. As categorias podem ser reordenadas de acordo com suas preferências, e um lançador de URL integrado permite abrir qualquer site em tela cheia.',
@@ -1445,6 +1476,7 @@ const categories = await Promise.all(
 						'btn.selfhost': 'Własny hosting',
 						'btn.support': 'Wesprzyj projekt',
 						'btn.charger': 'Kalk. ładowania',
+						'btn.snow': 'Śnieg',
 						'about.title': 'O Tesdash',
 						'about.p1': 'Tesdash to samodzielnie hostowany, statyczny pulpit nawigacyjny zaprojektowany do uruchamiania usług streamingowych, platform muzycznych, kanałów sportowych, osobistych mediów, gier i narzędzi homelab — wszystko z wbudowanej przeglądarki Twojej Tesli.',
 						'about.p2': 'Działa całkowicie w Twojej przeglądarce bez serwera wymaganego po wdrożeniu. Kategorie można zmieniać kolejność zgodnie z preferencjami, a wbudowany launcher URL umożliwia otwieranie dowolnej strony w trybie pełnoekranowym.',
@@ -1507,6 +1539,7 @@ const categories = await Promise.all(
 						'btn.selfhost': '自托管',
 						'btn.support': '支持这个项目',
 						'btn.charger': '充电计算',
+						'btn.snow': '雪花',
 						'about.title': '关于 Tesdash',
 						'about.p1': 'Tesdash 是一个自托管的静态仪表板，旨在从您的特斯拉车载浏览器启动流媒体服务、音乐平台、体育频道、个人媒体、游戏和家庭实验室工具。',
 						'about.p2': '它完全在您的浏览器中运行，部署后无需服务器。类别可以根据您的偏好重新排序，内置的 URL 启动器可让您以全屏模式打开任何网站。',
