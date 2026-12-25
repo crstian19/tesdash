@@ -44,6 +44,7 @@ This is applied automatically at build time — you just add URLs to the config 
 - **Glassmorphism UI** — dark theme with backdrop blur and per-app accent color extracted from the logo
 - **Spotlight effect** — radial gradient follows cursor/finger across each card (disabled on touch for performance)
 - **Category drag & drop** — reorder categories by dragging the handle; order persists in `localStorage`
+- **Christmas snow** — GPU-animated snow and a festive logo from December 1st to January 6th, with a button to hide it; it turns itself off on slow devices
 - **Add custom apps** — tap the `+` button to add any app at runtime without touching the config
 - **URL launcher** — type any URL and open it fullscreen instantly
 - **Language & Region modal** — 13 interface languages; country filter hides apps unavailable in your region

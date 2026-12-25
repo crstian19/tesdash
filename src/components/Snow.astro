@@ -1,0 +1,210 @@
+---
+// Seasonal snow. Each layer is one static SVG tile that the compositor slides
+// down by exactly its own height: no canvas, no requestAnimationFrame and no
+// repaints, so it stays cheap on the car's browser.
+const TILE = 800;
+
+// Seeded so every build outputs the same flakes.
+let seed = 25;
+function random() {
+	seed = (seed * 16807) % 2147483647;
+	return seed / 2147483647;
+}
+
+function tile(count: number, minR: number, maxR: number) {
+	let flakes = '';
+	for (let i = 0; i < count; i++) {
+		const r = minR + random() * (maxR - minR);
+		// Keep flakes off the edges, where the tile would clip them.
+		const x = r + random() * (TILE - 2 * r);
+		const y = r + random() * (TILE - 2 * r);
+		flakes += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>`;
+	}
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE}" height="${TILE}" fill="#fff">${flakes}</svg>`;
+	return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+const layers = [
+	{ image: tile(45, 0.8, 1.4), fall: 44, sway: 11, opacity: 0.4 },
+	{ image: tile(24, 1.6, 2.4), fall: 28, sway: 9, opacity: 0.55 },
+	{ image: tile(10, 2.8, 4), fall: 18, sway: 7, opacity: 0.7 }
+];
+---
+
+<div class="snow" aria-hidden="true">
+	{layers.map((l) => (
+		<div
+			class="snow-layer"
+			style={`background-image: ${l.image}; opacity: ${l.opacity}; animation-duration: ${l.fall}s, ${l.sway}s;`}
+		></div>
+	))}
+</div>
+
+<script>
+	// 'on' and 'off' are the user's choice, 'slow' is set by the guard below.
+	const KEY = 'tesdash-snow';
+	const MIN_FPS = 40;
+
+	function isOn() {
+		const saved = localStorage.getItem(KEY);
+		if (saved) return saved === 'on';
+		return !matchMedia('(prefers-reduced-motion: reduce)').matches;
+	}
+
+	function render() {
+		const button = document.getElementById('snow-btn');
+		if (!button || !document.body.classList.contains('is-christmas')) return;
+		const on = isOn();
+		button.hidden = false;
+		button.setAttribute('aria-pressed', String(on));
+		document.body.classList.toggle('snow-on', on);
+		if (on && localStorage.getItem(KEY) !== 'on') guard();
+	}
+
+	const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+	// Samples only count while it is really snowing on a visible page.
+	function isSnowing() {
+		return !document.hidden
+			&& document.body.classList.contains('snow-on')
+			&& !document.querySelector('.modal-overlay.is-open');
+	}
+
+	/** Average FPS over two seconds, or null if the sample was interrupted. */
+	function sampleFps() {
+		return new Promise<number | null>((resolve) => {
+			let start = 0;
+			let frames = 0;
+			let valid = isSnowing();
+			const invalidate = () => { valid = false; };
+			document.addEventListener('visibilitychange', invalidate);
+			function finish(fps: number | null) {
+				document.removeEventListener('visibilitychange', invalidate);
+				resolve(fps);
+			}
+			function frame(time: number) {
+				if (!valid || !isSnowing()) return finish(null);
+				if (!start) start = time;
+				else frames++;
+				const elapsed = time - start;
+				if (elapsed >= 2000) return finish((frames * 1000) / elapsed);
+				requestAnimationFrame(frame);
+			}
+			requestAnimationFrame(frame);
+		});
+	}
+
+	// Turns the snow off on devices that cannot keep up. It takes two slow
+	// samples in a row, so a single hiccup does not count, and it stops at the
+	// first good one. Never overrides someone who turned the snow on themselves.
+	let guarding = false;
+	async function guard() {
+		if (guarding) return;
+		guarding = true;
+		let slow = 0;
+		await wait(2000); // let the page finish loading
+		while (document.body.classList.contains('snow-on') && localStorage.getItem(KEY) !== 'on') {
+			const fps = await sampleFps();
+			if (fps === null) {
+				await wait(1000);
+				continue;
+			}
+			if (fps >= MIN_FPS) break;
+			if (++slow === 2) {
+				localStorage.setItem(KEY, 'slow');
+				render();
+			}
+		}
+		guarding = false;
+	}
+
+	// Delegated, so it keeps working after <ClientRouter /> swaps the body.
+	document.addEventListener('click', (e) => {
+		if (!(e.target as Element).closest('#snow-btn')) return;
+		localStorage.setItem(KEY, isOn() ? 'off' : 'on');
+		render();
+	});
+
+	document.addEventListener('astro:page-load', render);
+	render();
+</script>
+
+<style is:global>
+	.snow {
+		display: none;
+		position: fixed;
+		inset: 0;
+		/* Above the FAB (40), below the modals (100) */
+		z-index: 50;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.snow-on .snow { display: block; }
+
+	.snow-layer {
+		position: absolute;
+		/* One extra tile on top, plus room on the sides for the sway */
+		inset: -800px -30px 0;
+		background-size: 800px 800px;
+		animation:
+			snow-fall linear infinite,
+			snow-sway ease-in-out infinite alternate;
+	}
+
+	@keyframes snow-fall {
+		to { transform: translate3d(0, 800px, 0); }
+	}
+
+	@keyframes snow-sway {
+		from { translate: -25px 0; }
+		to { translate: 25px 0; }
+	}
+
+	/* A moving layer makes the browser recompute every blur on screen each frame.
+	   These only blur the already smooth ambient background, so dropping them
+	   while it snows is not noticeable. */
+	.snow-on :is(.card, .header-btn, .fab-tooltip, .input-wrap) {
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+
+	/* Same reason: hold still while a modal blurs the whole page */
+	body:has(.modal-overlay.is-open) .snow-layer { animation-play-state: paused; }
+
+	.header-right-row {
+		display: flex;
+		align-items: stretch;
+		gap: 0.5rem;
+	}
+
+	.header-right-row .lang-btn { white-space: nowrap; }
+
+	.snow-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		min-width: 44px;
+		min-height: 44px;
+	}
+
+	.snow-btn[hidden] { display: none; }
+	.snow-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+	.snow-btn[aria-pressed='true'] { color: var(--text); border-color: rgba(255, 255, 255, 0.25); }
+	.snow-btn[aria-pressed='true'] .snow-btn-slash { display: none; }
+
+	@media (max-width: 768px) {
+		.header-right-row { gap: 0.25rem; }
+		.snow-btn { padding: 0; }
+
+		/* Icon only, but still announced by screen readers */
+		.snow-btn-label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+</style>
