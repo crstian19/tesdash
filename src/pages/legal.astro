@@ -231,17 +231,23 @@ import Analytics from '../components/Analytics.astro';
 	.legal-section ul { margin: 0 0 0.75rem 1.25rem; color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
 
 	.optout-btn {
-		min-height: 44px;
-		margin-bottom: 1rem;
-		padding: 0.65rem 1.25rem;
+		position: relative;
+		margin: 0.4rem 0 1rem;
+		padding: 0.25rem 0.7rem;
 		background: rgba(255, 255, 255, 0.06);
 		border: 1px solid rgba(255, 255, 255, 0.15);
 		border-radius: 999px;
-		color: var(--text);
+		color: var(--muted);
 		font: inherit;
-		font-size: 0.85rem;
-		font-weight: 600;
+		font-size: 0.7rem;
 		cursor: pointer;
+	}
+
+	/* Looks small, but stays easy to tap in the car */
+	.optout-btn::after {
+		content: '';
+		position: absolute;
+		inset: -10px 0;
 	}
 
 	.legal-section h2 {
