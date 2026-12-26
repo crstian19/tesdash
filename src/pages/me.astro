@@ -7,6 +7,7 @@ import Clock from '../components/Clock.svelte';
 import UrlLauncher from '../components/UrlLauncher.svelte';
 import { Font } from 'astro:assets';
 import ClientRouter from 'astro/components/ClientRouter.astro';
+import Analytics from '../components/Analytics.astro';
 
 interface App {
 	name: string;
@@ -124,8 +125,7 @@ const categories = await Promise.all(
 		<Font cssVariable="--font-geist" preload />
 		<link rel="preload" href="/logos/tesdash.webp" as="image" type="image/webp" fetchpriority="high" />
 		<ClientRouter />
-		<script defer src="https://umami.crstian.me/script.js" data-website-id="ae9aeef2-57e2-43ea-a470-bd74841115c9"></script>
-		<script defer src="https://umami.crstian.me/recorder.js" data-website-id="ae9aeef2-57e2-43ea-a470-bd74841115c9"></script>
+		<Analytics />
 	</head>
 
 	<body data-page="me">
