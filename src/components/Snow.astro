@@ -41,6 +41,8 @@ const layers = [
 </div>
 
 <script>
+	import { track } from '../lib/analytics';
+
 	// 'on' and 'off' are the user's choice, 'slow' is set by the guard below.
 	const KEY = 'tesdash-snow';
 	const MIN_FPS = 40;
@@ -112,6 +114,7 @@ const layers = [
 			if (fps >= MIN_FPS) break;
 			if (++slow === 2) {
 				localStorage.setItem(KEY, 'slow');
+				track('snow-auto-off');
 				render();
 			}
 		}
@@ -121,7 +124,9 @@ const layers = [
 	// Delegated, so it keeps working after <ClientRouter /> swaps the body.
 	document.addEventListener('click', (e) => {
 		if (!(e.target as Element).closest('#snow-btn')) return;
-		localStorage.setItem(KEY, isOn() ? 'off' : 'on');
+		const on = !isOn();
+		localStorage.setItem(KEY, on ? 'on' : 'off');
+		track('snow-toggle', { on });
 		render();
 	});
 
