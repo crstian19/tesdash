@@ -8,6 +8,7 @@ import UrlLauncher from '../components/UrlLauncher.svelte';
 import Snow from '../components/Snow.astro';
 import { Font } from 'astro:assets';
 import ClientRouter from 'astro/components/ClientRouter.astro';
+import Analytics from '../components/Analytics.astro';
 
 interface App {
 	name: string;
@@ -147,8 +148,7 @@ const categories = await Promise.all(
 		<Font cssVariable="--font-geist" preload />
 		<link rel="preload" href="/logos/tesdash.webp" as="image" type="image/webp" fetchpriority="high" />
 		<ClientRouter />
-		<script defer src="https://umami.crstian.me/script.js" data-website-id="ae9aeef2-57e2-43ea-a470-bd74841115c9"></script>
-		<script defer src="https://umami.crstian.me/recorder.js" data-website-id="ae9aeef2-57e2-43ea-a470-bd74841115c9"></script>
+		<Analytics heatmap />
 	</head>
 
 	<body data-page="home">
@@ -301,7 +301,7 @@ const categories = await Promise.all(
 						<dd data-i18n-html="faq.a6">Completely free, no account or sign-up required.</dd>
 
 						<dt data-i18n="faq.q7">Does Tesdash store any of my data?</dt>
-						<dd data-i18n-html="faq.a7">No. The only data saved locally is your category order, language preference, country filter, and any custom apps you have added. Nothing is ever sent to a server.</dd>
+						<dd data-i18n-html="faq.a7">Your settings stay on this device: category order, language, country filter, snow preference and any custom apps you have added. tesda.sh also collects usage statistics, such as visits, apps opened and where people tap, to improve the site. They never include the names or addresses of your custom apps, or the URLs you type. Self-hosted copies send nothing by default. <a href="/legal#privacy" class="faq-link">Privacy details</a></dd>
 
 						<dt data-i18n="faq.q8">How do I change the language?</dt>
 						<dd data-i18n-html="faq.a8">Tap the language button in the top-right corner to open the Language &amp; Region settings. From there you can choose the interface language and filter apps by country.</dd>
@@ -754,6 +754,7 @@ const categories = await Promise.all(
 		<script>
 			import confetti from 'canvas-confetti';
 			import lottie from 'lottie-web';
+			import { track } from '../lib/analytics';
 
 			// <ClientRouter /> evaluates this module once, so everything below
 			// has to run again after each view transition.
@@ -805,7 +806,7 @@ const categories = await Promise.all(
 						'faq.q6': 'Is it free?',
 						'faq.a6': 'Completely free, no account or sign-up required.',
 						'faq.q7': 'Does Tesdash store any of my data?',
-						'faq.a7': "No. The only data saved locally is your category order, language preference, country filter, and any custom apps you have added. Nothing is ever sent to a server.",
+						'faq.a7': `Your settings stay on this device: category order, language, country filter, snow preference and any custom apps you have added. tesda.sh also collects usage statistics, such as visits, apps opened and where people tap, to improve the site. They never include the names or addresses of your custom apps, or the URLs you type. Self-hosted copies send nothing by default. <a href="/legal#privacy" class="faq-link">Privacy details</a>`,
 						'faq.q8': 'How do I change the language?',
 						'faq.a8': 'Tap the language button in the top-right corner to open the Language &amp; Region settings. From there you can choose the interface language and filter apps by country.',
 						'faq.q9': 'What does the country filter do?',
@@ -868,7 +869,7 @@ const categories = await Promise.all(
 						'faq.q6': 'Er det gratis?',
 						'faq.a6': 'Helt gratis, ingen konto eller registrering kreves.',
 						'faq.q7': 'Lagrer Tesdash noen av dataene mine?',
-						'faq.a7': 'Nei. Det eneste som lagres lokalt er rekkefølgen på kategoriene dine, språkpreferanse, landfilter og eventuelle egendefinerte apper du har lagt til. Ingenting sendes noen gang til en server.',
+						'faq.a7': `Innstillingene dine blir på denne enheten: kategorirekkefølge, språk, landfilter, snøvalg og egendefinerte apper du har lagt til. tesda.sh samler også inn bruksstatistikk, som besøk, åpnede apper og hvor folk trykker, for å forbedre siden. Den inneholder aldri navn eller adresser på dine egendefinerte apper, eller URL-er du skriver inn. Selvhostede kopier sender ingenting som standard. <a href="/legal#privacy" class="faq-link">Mer om personvern</a>`,
 						'faq.q8': 'Hvordan endrer jeg språket?',
 						'faq.a8': 'Trykk på språkknappen øverst til høyre for å åpne innstillingene for Språk og region. Derfra kan du velge grensesnittspråk og filtrere apper etter land.',
 						'faq.q9': 'Hva gjør landfilteret?',
@@ -931,7 +932,7 @@ const categories = await Promise.all(
 						'faq.q6': 'Ist es kostenlos?',
 						'faq.a6': 'Völlig kostenlos, kein Konto oder Registrierung erforderlich.',
 						'faq.q7': 'Speichert Tesdash meine Daten?',
-						'faq.a7': 'Nein. Die einzigen lokal gespeicherten Daten sind deine Kategorienreihenfolge, Sprachpräferenz, Länderfilter und alle eigenen Apps, die du hinzugefügt hast. Es wird nie etwas an einen Server gesendet.',
+						'faq.a7': `Deine Einstellungen bleiben auf diesem Gerät: Kategorienreihenfolge, Sprache, Länderfilter, Schnee-Einstellung und eigene Apps, die du hinzugefügt hast. tesda.sh erfasst außerdem Nutzungsstatistiken wie Besuche, geöffnete Apps und wo getippt wird, um die Seite zu verbessern. Sie enthalten nie die Namen oder Adressen deiner eigenen Apps oder die URLs, die du eingibst. Selbst gehostete Kopien senden standardmäßig nichts. <a href="/legal#privacy" class="faq-link">Details zum Datenschutz</a>`,
 						'faq.q8': 'Wie ändere ich die Sprache?',
 						'faq.a8': 'Tippe auf die Sprachtaste oben rechts, um die Sprach- und Regionseinstellungen zu öffnen. Von dort kannst du die Sprache der Benutzeroberfläche wählen und Apps nach Land filtern.',
 						'faq.q9': 'Was macht der Länderfilter?',
@@ -994,7 +995,7 @@ const categories = await Promise.all(
 						'faq.q6': 'Är det gratis?',
 						'faq.a6': 'Helt gratis, inget konto eller registrering krävs.',
 						'faq.q7': 'Lagrar Tesdash någon av mina uppgifter?',
-						'faq.a7': 'Nej. Den enda data som sparas lokalt är din kategoriordning, språkpreferens, landsfilter och eventuella anpassade appar du har lagt till. Ingenting skickas någonsin till en server.',
+						'faq.a7': `Dina inställningar stannar på den här enheten: kategoriordning, språk, landsfilter, snöval och egna appar du har lagt till. tesda.sh samlar också in användningsstatistik, som besök, öppnade appar och var folk trycker, för att förbättra sidan. Den innehåller aldrig namn eller adresser på dina egna appar, eller URL:er du skriver in. Självhostade kopior skickar ingenting som standard. <a href="/legal#privacy" class="faq-link">Mer om integritet</a>`,
 						'faq.q8': 'Hur ändrar jag språket?',
 						'faq.a8': 'Tryck på språkknappen längst upp till höger för att öppna inställningarna för Språk och region. Därifrån kan du välja gränssnittsspråk och filtrera appar efter land.',
 						'faq.q9': 'Vad gör landsfiltret?',
@@ -1057,7 +1058,7 @@ const categories = await Promise.all(
 						'faq.q6': 'Is het gratis?',
 						'faq.a6': 'Volledig gratis, geen account of aanmelding vereist.',
 						'faq.q7': 'Slaat Tesdash mijn gegevens op?',
-						'faq.a7': 'Nee. De enige lokaal opgeslagen gegevens zijn je categorievolgororde, taalvoorkeur, landfilter en eventuele aangepaste apps die je hebt toegevoegd. Er wordt nooit iets naar een server verzonden.',
+						'faq.a7': `Je instellingen blijven op dit apparaat: categorievolgorde, taal, landfilter, sneeuwvoorkeur en eigen apps die je hebt toegevoegd. tesda.sh verzamelt ook gebruiksstatistieken, zoals bezoeken, geopende apps en waar mensen tikken, om de site te verbeteren. Die bevatten nooit de namen of adressen van je eigen apps, of de URL's die je typt. Zelfgehoste kopieën versturen standaard niets. <a href="/legal#privacy" class="faq-link">Meer over privacy</a>`,
 						'faq.q8': 'Hoe verander ik de taal?',
 						'faq.a8': 'Tik op de taalknop rechtsboven om de instellingen voor Taal en regio te openen. Van daaruit kun je de interfacetaal kiezen en apps filteren op land.',
 						'faq.q9': 'Wat doet het landfilter?',
@@ -1120,7 +1121,7 @@ const categories = await Promise.all(
 						'faq.q6': "Est-ce gratuit ?",
 						'faq.a6': "Complètement gratuit, aucun compte ni inscription requis.",
 						'faq.q7': "Tesdash stocke-t-il mes données ?",
-						"faq.a7": "Non. Les seules données sauvegardées localement sont l'ordre de tes catégories, ta préférence de langue, le filtre par pays et les apps personnalisées que tu as ajoutées. Rien n'est jamais envoyé à un serveur.",
+						'faq.a7': `Tes réglages restent sur cet appareil : ordre des catégories, langue, filtre par pays, préférence de neige et apps personnalisées que tu as ajoutées. tesda.sh recueille aussi des statistiques d'utilisation, comme les visites, les apps ouvertes et les endroits touchés, pour améliorer le site. Elles ne contiennent jamais les noms ou adresses de tes apps personnalisées, ni les URL que tu saisis. Les copies auto-hébergées n'envoient rien par défaut. <a href="/legal#privacy" class="faq-link">Détails sur la confidentialité</a>`,
 						"faq.q8": "Comment changer la langue ?",
 						"faq.a8": "Appuie sur le bouton de langue en haut à droite pour ouvrir les paramètres Langue et région. Depuis là, tu peux choisir la langue de l'interface et filtrer les apps par pays.",
 						"faq.q9": "À quoi sert le filtre par pays ?",
@@ -1183,7 +1184,7 @@ const categories = await Promise.all(
 						'faq.q6': 'Er det gratis?',
 						'faq.a6': 'Helt gratis, ingen konto eller tilmelding påkrævet.',
 						'faq.q7': 'Gemmer Tesdash nogen af mine data?',
-						'faq.a7': 'Nej. De eneste lokalt gemte data er din kategorirækkefølge, sprogpræference, landefilter og eventuelle brugerdefinerede apps du har tilføjet. Intet sendes nogensinde til en server.',
+						'faq.a7': `Dine indstillinger bliver på denne enhed: kategorirækkefølge, sprog, landefilter, snevalg og egne apps, du har tilføjet. tesda.sh indsamler også brugsstatistik, som besøg, åbnede apps og hvor folk trykker, for at forbedre siden. Den indeholder aldrig navne eller adresser på dine egne apps eller de URL'er, du skriver. Selvhostede kopier sender som standard intet. <a href="/legal#privacy" class="faq-link">Mere om privatliv</a>`,
 						'faq.q8': 'Hvordan ændrer jeg sproget?',
 						'faq.a8': 'Tryk på sprogsknappen øverst til højre for at åbne indstillingerne for Sprog og region. Derfra kan du vælge grænsefladeproget og filtrere apps efter land.',
 						'faq.q9': 'Hvad gør landefilteret?',
@@ -1246,7 +1247,7 @@ const categories = await Promise.all(
 						'faq.q6': 'Onko se ilmainen?',
 						'faq.a6': 'Täysin ilmainen, ei tiliä tai rekisteröitymistä tarvita.',
 						'faq.q7': 'Tallentaako Tesdash tietojani?',
-						'faq.a7': 'Ei. Ainoat paikallisesti tallennetut tiedot ovat kategoriajärjestyksesi, kieliasetus, maasuodatin ja lisäämäsi mukautetut sovellukset. Mitään ei koskaan lähetetä palvelimelle.',
+						'faq.a7': `Asetuksesi pysyvät tällä laitteella: kategorioiden järjestys, kieli, maasuodatin, lumiasetus ja lisäämäsi omat sovellukset. tesda.sh kerää myös käyttötilastoja, kuten käynnit, avatut sovellukset ja napautuskohdat, sivuston parantamiseksi. Ne eivät koskaan sisällä omien sovellustesi nimiä tai osoitteita eivätkä kirjoittamiasi URL-osoitteita. Itse isännöidyt kopiot eivät oletuksena lähetä mitään. <a href="/legal#privacy" class="faq-link">Lisätietoja tietosuojasta</a>`,
 						'faq.q8': 'Kuinka vaihdan kielen?',
 						'faq.a8': 'Napauta kielipainiketta oikeassa yläkulmassa avataksesi Kieli ja alue -asetukset. Sieltä voit valita käyttöliittymän kielen ja suodattaa sovelluksia maan mukaan.',
 						'faq.q9': 'Mitä maasuodatin tekee?',
@@ -1309,7 +1310,7 @@ const categories = await Promise.all(
 						'faq.q6': 'È gratuito?',
 						'faq.a6': 'Completamente gratuito, nessun account o registrazione richiesti.',
 						'faq.q7': 'Tesdash conserva i miei dati?',
-						"faq.a7": "No. Gli unici dati salvati localmente sono l'ordine delle categorie, la preferenza della lingua, il filtro per paese e le app personalizzate aggiunte. Nulla viene mai inviato a un server.",
+						'faq.a7': `Le tue impostazioni restano su questo dispositivo: ordine delle categorie, lingua, filtro per paese, preferenza della neve e app personalizzate aggiunte. tesda.sh raccoglie anche statistiche d'uso, come visite, app aperte e punti toccati, per migliorare il sito. Non includono mai i nomi o gli indirizzi delle tue app personalizzate, né gli URL che digiti. Le copie self-hosted non inviano nulla per impostazione predefinita. <a href="/legal#privacy" class="faq-link">Dettagli sulla privacy</a>`,
 						'faq.q8': 'Come cambio la lingua?',
 						"faq.a8": "Tocca il pulsante della lingua in alto a destra per aprire le impostazioni Lingua e Regione. Da lì puoi scegliere la lingua dell'interfaccia e filtrare le app per paese.",
 						'faq.q9': 'A cosa serve il filtro per paese?',
@@ -1372,7 +1373,7 @@ const categories = await Promise.all(
 						'faq.q6': '¿Es gratuito?',
 						'faq.a6': 'Completamente gratuito, no se requiere cuenta ni registro.',
 						'faq.q7': '¿Tesdash almacena mis datos?',
-						'faq.a7': 'No. Los únicos datos guardados localmente son el orden de tus categorías, la preferencia de idioma, el filtro de país y las apps personalizadas que hayas añadido. Nunca se envía nada a un servidor.',
+						'faq.a7': `Tus ajustes se quedan en este dispositivo: el orden de las categorías, el idioma, el filtro de país, la preferencia de la nieve y las apps personalizadas que hayas añadido. tesda.sh también recoge estadísticas de uso, como visitas, apps abiertas y dónde se pulsa, para mejorar la web. Nunca incluyen los nombres ni las direcciones de tus apps personalizadas, ni las URLs que escribes. Las copias auto-alojadas no envían nada por defecto. <a href="/legal#privacy" class="faq-link">Más sobre privacidad</a>`,
 						'faq.q8': '¿Cómo cambio el idioma?',
 						'faq.a8': 'Toca el botón de idioma en la esquina superior derecha para abrir los ajustes de Idioma y Región. Desde ahí puedes elegir el idioma de la interfaz y filtrar apps por país.',
 						'faq.q9': '¿Qué hace el filtro de país?',
@@ -1435,7 +1436,7 @@ const categories = await Promise.all(
 						'faq.q6': 'É gratuito?',
 						'faq.a6': 'Completamente gratuito, nenhuma conta ou cadastro necessário.',
 						'faq.q7': 'O Tesdash armazena meus dados?',
-						'faq.a7': 'Não. Os únicos dados guardados localmente são a ordem das categorias, a preferência de idioma, o filtro de país e as apps personalizadas que adicionaste. Nunca nada é enviado para um servidor.',
+						'faq.a7': `As tuas definições ficam neste dispositivo: ordem das categorias, idioma, filtro de país, preferência da neve e apps personalizadas que adicionaste. O tesda.sh também recolhe estatísticas de utilização, como visitas, apps abertas e onde se toca, para melhorar o site. Nunca incluem os nomes ou endereços das tuas apps personalizadas, nem os URLs que escreves. As cópias auto-hospedadas não enviam nada por predefinição. <a href="/legal#privacy" class="faq-link">Mais sobre privacidade</a>`,
 						'faq.q8': 'Como mudo o idioma?',
 						'faq.a8': 'Toca no botão de idioma no canto superior direito para abrir as definições de Idioma e Região. A partir daí podes escolher o idioma da interface e filtrar apps por país.',
 						'faq.q9': 'O que faz o filtro de país?',
@@ -1498,7 +1499,7 @@ const categories = await Promise.all(
 						'faq.q6': 'Czy jest bezpłatny?',
 						'faq.a6': 'Całkowicie bezpłatny, bez konta ani rejestracji.',
 						'faq.q7': 'Czy Tesdash przechowuje moje dane?',
-						'faq.a7': 'Nie. Jedyne dane przechowywane lokalnie to kolejność kategorii, preferencja języka, filtr kraju i dodane przez Ciebie własne aplikacje. Nic nie jest nigdy wysyłane na serwer.',
+						'faq.a7': `Twoje ustawienia pozostają na tym urządzeniu: kolejność kategorii, język, filtr kraju, ustawienie śniegu i dodane przez Ciebie własne aplikacje. tesda.sh zbiera też statystyki użycia, takie jak wizyty, otwierane aplikacje i miejsca dotknięć, aby ulepszać stronę. Nigdy nie zawierają nazw ani adresów Twoich własnych aplikacji ani wpisywanych adresów URL. Kopie hostowane samodzielnie domyślnie niczego nie wysyłają. <a href="/legal#privacy" class="faq-link">Więcej o prywatności</a>`,
 						'faq.q8': 'Jak zmienić język?',
 						'faq.a8': 'Naciśnij przycisk języka w prawym górnym rogu, aby otworzyć ustawienia Język i region. Stamtąd możesz wybrać język interfejsu i filtrować aplikacje według kraju.',
 						'faq.q9': 'Co robi filtr kraju?',
@@ -1561,7 +1562,7 @@ const categories = await Promise.all(
 						'faq.q6': '它是免费的吗？',
 						'faq.a6': '完全免费，无需账户或注册。',
 						'faq.q7': 'Tesdash 会存储我的数据吗？',
-						'faq.a7': '不会。本地保存的唯一数据是您的分类顺序、语言偏好、国家筛选设置和您添加的自定义应用。任何数据都不会发送到服务器。',
+						'faq.a7': `您的设置保存在此设备上：分类顺序、语言、国家筛选、雪花偏好以及您添加的自定义应用。tesda.sh 还会收集使用统计数据（例如访问量、打开的应用和点击位置），用于改进网站。这些数据绝不包含您自定义应用的名称或地址，也不包含您输入的网址。自托管版本默认不发送任何数据。<a href="/legal#privacy" class="faq-link">隐私详情</a>`,
 						'faq.q8': '如何更改语言？',
 						'faq.a8': '点击右上角的语言按钮打开语言和地区设置。在那里您可以选择界面语言并按国家筛选应用。',
 						'faq.q9': '国家筛选器有什么作用？',
@@ -1642,6 +1643,7 @@ const categories = await Promise.all(
 
 				// ── Modals ──
 				function openModal(id: string) {
+					track('modal-open', { modal: id });
 					const el = document.getElementById(id);
 					if (!el) return;
 					el.classList.add('is-open');
@@ -2185,6 +2187,18 @@ const categories = await Promise.all(
 				const STORAGE_KEY = 'tesdash-category-order';
 				const container = document.getElementById('categories') as HTMLElement;
 
+				// Custom apps are only counted: their name, URL and category are private.
+				container.addEventListener('click', (e) => {
+					const target = e.target as Element;
+					const card = target.closest<HTMLElement>('a.card');
+					if (!card || target.closest('.card-delete')) return;
+					if (card.dataset.customId) return track('custom-app-open');
+					track('app-open', {
+						app: card.querySelector('.app-name')?.textContent ?? '',
+						category: card.closest<HTMLElement>('.category')?.dataset.category ?? '',
+					});
+				});
+
 				function getSections() {
 					return [...container.querySelectorAll<HTMLElement>('.category')];
 				}
@@ -2192,6 +2206,7 @@ const categories = await Promise.all(
 				function saveOrder() {
 					const order = getSections().map(s => s.dataset.category!);
 					localStorage.setItem(STORAGE_KEY, JSON.stringify(order));
+					track('categories-reorder');
 				}
 
 				function restoreOrder() {
@@ -2607,6 +2622,7 @@ const categories = await Promise.all(
 					const apps = loadCustomApps();
 					apps.push(app);
 					saveCustomApps(apps);
+					track('custom-app-add');
 					renderCustomApps();
 					closeModal('modal-add-app');
 				});
@@ -2627,6 +2643,8 @@ const categories = await Promise.all(
 </html>
 
 <style is:global>
+	.faq-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
 	*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 	:root {

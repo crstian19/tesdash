@@ -1,0 +1,32 @@
+---
+// Opt-in: without these variables at build time nothing is loaded or sent, so
+// the published Docker image and self-hosted copies have no analytics.
+interface Props {
+	heatmap?: boolean;
+}
+const { heatmap = false } = Astro.props;
+
+const url = import.meta.env.UMAMI_URL?.replace(/\/+$/, '');
+const id = import.meta.env.UMAMI_WEBSITE_ID;
+const enabled = Boolean(url && id);
+const heatmaps = enabled && heatmap && import.meta.env.UMAMI_HEATMAPS === 'true';
+---
+
+{enabled && <script is:inline defer src={`${url}/script.js`} data-website-id={id}></script>}
+{heatmaps && (
+	<script is:inline define:vars={{ url, id }}>
+		// Umami's recorder does both heatmaps and session replays, depending on the
+		// website settings. Replays would capture custom app names and URLs, so
+		// load it only when the server confirms that they are off.
+		fetch(`${url}/api/websites/${id}/recorder`, { credentials: 'omit' })
+			.then((r) => r.json())
+			.then((config) => {
+				if (!config.heatmapEnabled || config.replayEnabled !== false) return;
+				const script = document.createElement('script');
+				script.src = `${url}/recorder.js`;
+				script.dataset.websiteId = id;
+				document.head.append(script);
+			})
+			.catch(() => {});
+	</script>
+)}

@@ -1,5 +1,6 @@
 ---
 import ClientRouter from 'astro/components/ClientRouter.astro';
+import Analytics from '../components/Analytics.astro';
 ---
 
 <!doctype html>
@@ -16,8 +17,7 @@ import ClientRouter from 'astro/components/ClientRouter.astro';
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" media="print" onload="this.media='all'" />
 		<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" /></noscript>
 		<ClientRouter />
-		<script defer src="https://umami.crstian.me/script.js" data-website-id="ae9aeef2-57e2-43ea-a470-bd74841115c9"></script>
-		<script defer src="https://umami.crstian.me/recorder.js" data-website-id="ae9aeef2-57e2-43ea-a470-bd74841115c9"></script>
+		<Analytics />
 	</head>
 
 	<body data-page="legal">
@@ -58,6 +58,25 @@ import ClientRouter from 'astro/components/ClientRouter.astro';
 					<p>Tesdash is an open-source project. The source code is freely available and can be self-hosted. Anyone using the self-hosted version does so under their own responsibility.</p>
 				</section>
 
+				<section class="legal-section" id="privacy">
+					<h2>Privacy</h2>
+					<p><strong>On your device.</strong> Your category order, language, country filter, snow preference and custom apps are kept in your browser's local storage. They are not sent to us.</p>
+					<p><strong>Usage statistics.</strong> To understand how tesda.sh is used and improve it, we run our own copy of <a href="https://umami.is" target="_blank" rel="noopener noreferrer" class="inline-link">Umami</a>, an analytics tool that does not use cookies. It collects:</p>
+					<ul>
+						<li>Pages visited, the site you came from, browser, operating system, screen size, language and approximate location.</li>
+						<li>Actions such as which built-in apps are opened, or that the URL launcher, the snow button or a dialog was used.</li>
+						<li>For a sample of visits, where people tap and how far they scroll, as coordinates.</li>
+					</ul>
+					<p>We count how often custom apps are added and opened, but never collect their names, addresses or categories, nor the URLs you type. We do not record your screen, and we do not sell this data.</p>
+					<p><strong>Other services.</strong> Fonts are loaded from Google Fonts. Most apps, and the URLs you type, open through a YouTube redirect link to get fullscreen in the car, so YouTube receives the address you open. Those services have their own privacy policies.</p>
+					<p><strong>Self-hosted copies</strong> send no statistics unless whoever runs them sets up their own Umami. Up to version 1.1.0 they reported to our server.</p>
+					<div id="optout" hidden>
+						<p>You can turn off usage statistics on this device:</p>
+						<button type="button" id="optout-btn" class="optout-btn"></button>
+					</div>
+					<p>Questions, or want your data deleted? Write to <a href="mailto:support@tesda.sh" class="inline-link">support@tesda.sh</a>.</p>
+				</section>
+
 				<section class="legal-section">
 					<h2>Contact</h2>
 					<p>For any legal enquiries, please reach out at <a href="mailto:support@tesda.sh" class="inline-link">support@tesda.sh</a> or open an issue on the <a href="https://github.com/crstian19/tesdash/issues" target="_blank" rel="noopener noreferrer" class="inline-link">GitHub repository</a>.</p>
@@ -90,6 +109,29 @@ import ClientRouter from 'astro/components/ClientRouter.astro';
 				</div>
 			</footer>
 		</main>
+		<script>
+			// 'umami.disabled' is the flag Umami itself checks before sending anything
+			const KEY = 'umami.disabled';
+
+			function initOptOut() {
+				const box = document.getElementById('optout');
+				const button = document.getElementById('optout-btn');
+				if (!box || !button || !document.querySelector('script[data-website-id]')) return;
+				const render = () => {
+					button.textContent = localStorage.getItem(KEY) ? 'Statistics are off. Turn on' : 'Turn off statistics';
+				};
+				button.onclick = () => {
+					if (localStorage.getItem(KEY)) localStorage.removeItem(KEY);
+					else localStorage.setItem(KEY, '1');
+					render();
+				};
+				render();
+				box.hidden = false;
+			}
+
+			document.addEventListener('astro:page-load', initOptOut);
+			initOptOut();
+		</script>
 	</body>
 </html>
 
@@ -184,6 +226,28 @@ import ClientRouter from 'astro/components/ClientRouter.astro';
 		display: flex;
 		flex-direction: column;
 		gap: 2rem;
+	}
+
+	.legal-section ul { margin: 0 0 0.75rem 1.25rem; color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+
+	.optout-btn {
+		position: relative;
+		margin: 0.4rem 0 1rem;
+		padding: 0.25rem 0.7rem;
+		background: rgba(255, 255, 255, 0.06);
+		border: 1px solid rgba(255, 255, 255, 0.15);
+		border-radius: 999px;
+		color: var(--muted);
+		font: inherit;
+		font-size: 0.7rem;
+		cursor: pointer;
+	}
+
+	/* Looks small, but stays easy to tap in the car */
+	.optout-btn::after {
+		content: '';
+		position: absolute;
+		inset: -10px 0;
 	}
 
 	.legal-section h2 {

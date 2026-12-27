@@ -6,6 +6,9 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
 COPY . .
+
+# Analytics are off unless these are set
+ARG UMAMI_URL UMAMI_WEBSITE_ID UMAMI_HEATMAPS
 RUN bun run build
 
 # Stage 2 — serve

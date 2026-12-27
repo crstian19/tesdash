@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { buildLaunchUrl } from '../lib/url';
+	import { track } from '../lib/analytics';
 
 	const TRANSLATIONS: Record<string, { placeholder: string; btn: string; error: string }> = {
 		en: {
@@ -99,6 +100,7 @@
 		}
 		error = false;
 		window.open(wrapped, '_blank');
+		track('url-launch');
 		url = '';
 	}
 

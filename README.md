@@ -92,6 +92,24 @@ services:
 
 Images are published automatically on every version tag for `amd64` and `arm64`.
 
+### Analytics
+
+Tesdash sends no analytics unless you set these variables at build time, with your own
+[Umami](https://umami.is) server. The published image is built without them.
+
+| Variable | Description |
+|---|---|
+| `UMAMI_URL` | Your Umami server, e.g. `https://umami.example.com` |
+| `UMAMI_WEBSITE_ID` | The website ID in Umami |
+| `UMAMI_HEATMAPS` | `true` to load heatmaps. Ignored while session replays are on in Umami, because they would record custom app names and URLs |
+
+```bash
+docker build --build-arg UMAMI_URL=https://umami.example.com --build-arg UMAMI_WEBSITE_ID=<id> -t tesdash .
+```
+
+If you turn it on, adapt the privacy section in `src/pages/legal.astro` to your site. Versions up to
+1.1.0 reported visits to the maintainer's server: update to stop it.
+
 ### Releases
 
 [releaser-pleaser](https://github.com/apricote/releaser-pleaser) keeps a release PR open with the
