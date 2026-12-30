@@ -314,6 +314,10 @@ categories:
         url: https://www.tesla.com
         logo: /logos/tesla.svg
         fullscreen: false
+      - name: Tesla Wrap Studio
+        url: https://teslawrap.studio/gallery
+        logo: /logos/tesla-wrap-studio.svg
+        fullscreen: false
 
       - name: Ventusky
         url: https://www.ventusky.com
